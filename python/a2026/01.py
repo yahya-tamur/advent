@@ -1,14 +1,9 @@
 from problem import get_problem_lines
 from collections import Counter
-from heapq import nlargest
+from heapq import nlargest, nsmallest
+from math import prod
 
 l = [(v, int(k)) for (k, v) in Counter(get_problem_lines()).items()]
 
-p1 = nlargest(3, l)
-
-print(f"part 1: {p1[0][1]*p1[1][1]*p1[2][1]}")
-
-l = [(-v, k) for (v, k) in l]
-p2 = nlargest(3, l)
-
-print(f"part 2: {p2[0][1]*p2[1][1]*p2[2][1]}")
+print(f"part 1: {prod(k for (v, k) in nlargest(3, l))}")
+print(f"part 2: {prod(k for (v, k) in nsmallest(3, l))}")
