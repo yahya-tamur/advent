@@ -1,14 +1,10 @@
 # better than a .sh file?
 import os
 
-system = os.getenv("DESKTOP_SESSION")
-if system is None:
-    system = ""
-
 copier = ""
-if "wayland" in system:
-    copier = "wl_paste"
-elif "xorg" in system:
+if os.getenv("WAYLAND_DISPLAY"):
+    copier = "wl-paste"
+elif os.getenv("DISPLAY"):
     copier = "xsel -b"
 else:
     print("Not sure what command to use to copy the clipboard in your operating system")

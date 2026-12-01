@@ -5,9 +5,14 @@ def get_year_day():
     numfile = lambda file: file.name[-3:] == ".py" and file.name[:-3].isdigit()
     mtime = lambda file: file.stat().st_mtime
 
-    file = max((file for file in os.scandir() if numfile(file)), key=mtime)
-
     year = os.getcwd()[-4:]
+
+    numfiles = [file for file in os.scandir() if numfile(file)]
+    if len(numfiles) == 0:
+        return year, 0, None
+
+    file = max(numfiles, key=mtime)
+
     day = int(float(file.name[:-3])) # leading zeroes :)
 
     return year, day, file
