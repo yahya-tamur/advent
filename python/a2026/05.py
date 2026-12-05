@@ -1,60 +1,72 @@
+
+# 🌟🌟🌟
+
 from problem import get_problem
 from collections import deque
 
-# s starts and ends with [ and ]
-def parse(s):
-    if len(s) == 3:
-        a = int(s[1])
-        return lambda n: n * 10 + a
-    if s[1] == '*':
-        a = int(s[2:-1])
-        return lambda n: n * a
-    if s[1] == '/':
-        a = int(s[2:-1])
-        return lambda n: n // a
-    if s[2:4] == '->':
-        a = s[1]
-        b = s[-2]
-        return lambda n: int(str(n).replace(a, b))
-    if s[1:-1] == 'oct':
-        return lambda n: int(oct(n)[2:])
-    if s[1:-1] == 'bksp':
-        return lambda n: n // 10
-    raise ValueError(f"Couldn't parse instruction {s}")
 
-instrs = [parse(w) for w in get_problem().strip().split(' ')]
+def inject(indent, code):
+    next_steps = []
+    for s in get_problem().strip().split(' '):
+        if len(s) == 3:
+            next_steps.append(f"n*10 + {int(s[1])}")
+        elif s[1] == '*':
+            next_steps.append(f"n*{int(s[2])}")
+        elif s[1] == '/':
+            next_steps.append(f"n//{int(s[2])}")
+        elif s[2:4] == '->':
+            next_steps.append(f"int(str(n).replace('{s[1]}', '{s[4]}'))")
+        elif s[1:-1] == 'oct':
+            next_steps.append(f"int(oct(n)[2:])")
+        elif s[1:-1] == 'bksp':
+            next_steps.append(f"n // 10")
+        else:
+            raise ValueError(f"Couldn't parse instruction {s}")
 
-p1 = {0}
-
-queue = deque([(0, 0)])
-
-while queue:
-    n, steps = queue.popleft()
-
-    for instr in instrs:
-        n_ = instr(n)
-
-        if steps < 2 and n_ not in p1:
-            queue.append((n_, steps + 1))
-
-        p1.add(n_)
-
-print(f"part 1: {sum(p1)}")
+    return "".join(f"{indent*' '}n_ = {n_}\n{code}\n" for n_ in next_steps)
 
 
-p2 = {0}
 
-queue = [0]
+exec("""
+def p1():
 
-while queue:
-    n = queue.pop()
+    seen = bytearray(1_000)
+    seen[0] = 1
+    ans = 0
 
-    for instr in instrs:
-        n_ = instr(n)
-        if len(str(n_)) > 4 or n_ in p2:
-            continue
-        p2.add(n_)
-        queue.append(n_)
+    queue = deque([(0, 0)])
 
-print(f"part 2: {sum(p2)}")
+    while queue:
+        n, steps = queue.popleft()
+""" + inject(8, """
+        if not seen[n_]:
+            seen[n_] = 1
+            ans += n_
+            if steps < 2:
+                queue.append((n_, steps + 1))
+""") + """
+    return ans""")
+
+print(f"part 1: {p1()}")
+
+exec("""
+def p2():
+    seen = bytearray(10_000)
+    seen[0] = 1
+    ans = 0
+
+    stack = [0]
+
+    while stack:
+        n = stack.pop()
+
+""" + inject(8, """
+        if n_ < 10_000 and not seen[n_]:
+            seen[n_] = 1
+            ans += n_
+            stack.append(n_)
+""") + """
+    return ans""")
+
+print(f"part 2: {p2()}")
 
