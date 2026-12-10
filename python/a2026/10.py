@@ -86,7 +86,6 @@ class Problem():
             while True:
                 n, l = stack.pop()
                 if all(z in self.all_goals for z in l):
-                    print("part 2 n ", n)
                     ans *= n
                     break
                 for d in (1, -1, 1j, -1j):
