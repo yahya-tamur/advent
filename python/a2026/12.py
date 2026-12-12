@@ -77,7 +77,7 @@ class Problem():
             edges_.append([[inf for _ in range(4)] for _ in range(4)])
             for r in range(4):
                 edges_[-1][r][r] = 0
-            for (r_start, z_start) in enumerate(self.locs):
+            for (r_start, z_start) in enumerate(self.locs[:-1]):
                 seen = {(r_start, z_start): 0}
                 queue = []
                 for r_ in range(4):
@@ -109,6 +109,8 @@ class Problem():
                             continue
                         seen[(c, z_)] = dist_
                         hq.heappush(queue, (dist_, next(tb), c, z_))
+            for i in range(3):
+                edges_[-1][3][i] = edges_[-1][i][3]
         self.edges = edges_
 
     def solve(self):
